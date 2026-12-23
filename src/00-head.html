@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skybound</title>
+<meta name="claude:search" content="A 3D city builder game about the evolution of buildings. Pick a randomly shaped island (river valley, delta, volcano, desert, winter fjord or lagoon), dig quarries that scar the land and can later be restored, place homes, farms, workshops and markets, raise a wonder in each age, and watch every building rebuild itself from caves and straw huts through marble, castles, steam and crane-topped skyscrapers to an intergalactic city floating in space. Seasons and weather change, harbours and railways grow with each age, and four matching buildings merge into a landmark. Has a time-lapse, a free-build mode, day and night, and saves in the browser. Similar in genre to a civilization or age-advancing builder.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="A 3D city builder where one island grows from caves to an intergalactic city, and every building evolves along the way. Free to play in your browser.">
+<meta property="og:title" content="Skybound">
+<meta property="og:description" content="Grow one island city from caves to the stars, and watch every building evolve.">
+<meta property="og:image" content="https://nejat15.github.io/Skybound/thumb.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a1f17'/%3E%3Cpath d='M4 25h24M7 25v-6h5v6M14 25V13h5v12M21 25V6h5v19' fill='none' stroke='%23ff9a4a' stroke-width='2.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Almendra+Display&family=Caesar+Dressing&family=Cinzel:wght@600&family=Megrim&family=Michroma&family=Oswald:wght@500&family=Pirata+One&family=Rye&display=swap">
+<style>
+:root{color-scheme:dark;--pa:#2a1f17e8;--ink:#f6e8d2;--ac:#ff9a4a;--on:#24140a;--bad:#ff8068;--rd:13px 20px 12px 18px;--ef:'Caesar Dressing'}
+[data-era="1"]{--pa:#473313e8;--ink:#fdf0cd;--ac:#ffc64f;--on:#2d1f07;--rd:16px;--ef:'Almendra Display'}
+[data-era="2"]{--pa:#f4ecdeee;--ink:#38281b;--ac:#b0432a;--on:#fff;--bad:#b3261e;--rd:2px;--ef:'Cinzel'}
+[data-era="3"]{--pa:#eeddb8f0;--ink:#33221a;--ac:#8a2130;--on:#fff;--bad:#a8201a;--rd:5px;--ef:'Pirata One'}
+[data-era="4"]{--pa:#251d19ee;--ink:#f3dfb7;--ac:#dca24c;--on:#241806;--rd:7px;--ef:'Rye'}
+[data-era="5"]{--pa:#0f161eda;--ink:#f1f6f9;--ac:#46bcff;--on:#04141f;--rd:10px;--ef:'Oswald'}
+[data-era="6"]{--pa:#f2f9fbe6;--ink:#0f303c;--ac:#007f9c;--on:#fff;--bad:#b3261e;--rd:20px;--ef:'Michroma'}
+[data-era="7"]{--pa:#140d30d8;--ink:#efe9ff;--ac:#c09aff;--on:#150b33;--rd:24px;--ef:'Megrim'}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0a0c12;color:var(--ink);font:500 16px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.62}
+[hidden]{display:none!important}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.p{background:var(--pa);border-radius:var(--rd);color:var(--ink);transition:background .8s,border-radius .8s,color .8s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[data-era="7"] :is(#age h2,#info h3){-webkit-text-stroke:.6px currentColor}
+</style>
+</head>
+<body data-era="0">
+<canvas id="c" aria-label="Your city"></canvas>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:24px max(6vw,20px) max(7vh,28px);background:linear-gradient(to top,#07080cd9,#07080c59 32%,#07080c00 56%);color:#fff;transition:opacity .8s}
+#title h1{font:400 clamp(44px,9vw,104px)/.95 'Caesar Dressing',serif;margin:0 0 10px}
+#title p{margin:0 0 22px;max-width:46ch;font-size:17px;color:#f3ead9}
+#title div{display:flex;flex-wrap:wrap;gap:10px}
+.go{min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;background:#ffffff24;color:#fff;backdrop-filter:blur(8px)}
+.go:hover{background:#ffffff3a}.go.m{background:#ff9a4a;color:#24140a}.go.m:hover{background:#ffb06e}
+#load{position:fixed;inset:0;background:#0b0a0c;color:#f3e6d0;display:grid;place-content:center;justify-items:center;gap:14px;transition:opacity .9s;z-index:9}
+#load b{font:400 44px/1 'Caesar Dressing',serif}#load i{display:block;width:220px;height:4px;background:#ffffff22;border-radius:2px;overflow:hidden}#load i::after{content:'';display:block;height:100%;width:var(--w,4%);background:#ff9a4a;transition:width .3s}
+</style>
+<section id="title">
+  <h1>Skybound</h1>
+  <p>Start with a cave and a fire. Raise a wonder in each age, and watch every building in your city become the next thing it could be.</p>
+  <div><button class="go m" id="bgo">Begin in the caves</button><button class="go" id="bcont" hidden>Continue</button><button class="go" id="blapse">Watch 40,000 years</button><button class="go" id="bfree">Free build</button></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));transition:opacity .5s}
+#hud>*{pointer-events:auto}
+#age{position:absolute;width:268px;padding:12px 14px 13px}
+#age h2{font:400 25px/1.05 var(--ef),serif;margin:0}
+#age small{display:block;font-size:14px;opacity:.78;margin-top:2px}
+#dots{display:flex;gap:4px;margin:9px 0 11px}#dots i{flex:1;height:5px;border-radius:3px;background:currentColor;opacity:.2}#dots i.on{background:var(--ac);opacity:1}
+#goal p{margin:0 0 6px;font-size:15px;line-height:1.3}
+.row{display:grid;grid-template-columns:1fr auto;font-size:14px;margin-top:5px;font-variant-numeric:tabular-nums}
+.row i{grid-column:1/-1;height:4px;border-radius:2px;background:linear-gradient(var(--ac),var(--ac)) 0/var(--w,0) 100% no-repeat,color-mix(in srgb,currentColor 18%,transparent);transition:background-size .3s}
+.b{min-height:40px;width:100%;margin-top:9px;padding:6px 12px;border-radius:calc(var(--rd)*.6);border-radius:8px;background:color-mix(in srgb,currentColor 13%,transparent);font-weight:600;font-size:15px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.b:hover:not(:disabled){background:color-mix(in srgb,currentColor 22%,transparent)}
+.b.a{background:var(--ac);color:var(--on)}.b.a:hover:not(:disabled){filter:brightness(1.1);background:var(--ac)}
+.b span{font-weight:500;font-size:14px;opacity:.85;white-space:nowrap}
+#fold{display:none}
+#res{position:absolute;right:max(12px,env(safe-area-inset-right));display:flex;gap:4px 18px;padding:8px 16px;flex-wrap:wrap;justify-content:flex-end;font-variant-numeric:tabular-nums}
+#res div{display:grid;grid-template-columns:22px auto;column-gap:8px;align-items:center}
+#res svg{width:22px;height:22px;grid-row:span 2;fill:none;stroke:var(--ac);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#res b{font:600 19px/1.05 'Barlow Condensed',sans-serif}#res em{font:500 13px/1.15 Barlow,sans-serif;opacity:.8}
+#res .bad em{color:var(--bad);opacity:1;font-weight:600}
+</style>
+<div id="hud" hidden>
+  <section id="age" class="p">
+    <button id="fold" aria-label="Show or hide goals"></button>
+    <h2 id="ename"></h2><small id="eyear"></small><div id="dots"></div>
+    <div id="goal"></div>
+  </section>
+  <section id="res" class="p" aria-label="Resources">
+    <div><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="3.7"/><path d="M4.5 21c.6-5 3.5-7.5 7.5-7.500s6.9 2.5 7.5 7.5"/></svg><b id="rp"></b><em id="rpx"></em></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 22V9M12 9c-3 0-4-2.5-4-5 2.5 0 4 1.5 4 5zm0 0c3 0 4-2.5 4-5-2.5 0-4 1.5-4 5zm0 6.500c-3 0-4.6-2-4.6-4.6 2.9 0 4.6 1.6 4.6 4.600zm0 0c3 0 4.6-2 4.6-4.6-2.9 0-4.6 1.6-4.6 4.600z"/></svg><b id="rf"></b><em id="rfx"></em></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3l8.5 4.700v8.600L12 21l-8.5-4.700V7.700zM3.5 7.700L12 12.500l8.5-4.800M12 12.500V21"/></svg><b id="rm"></b><em id="rmx"></em></div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 6.500C10 4.8 7 4.2 3.5 4.500v14c3.5-.3 6.5.3 8.5 2 2-1.7 5-2.3 8.5-2v-14C17 4.2 14 4.8 12 6.500zm0 0v14"/></svg><b id="rl"></b><em id="rlx"></em></div>
+  </section>
+
+  <style>
+  #bar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+  #bar button{flex:0 0 92px;padding:4px 4px 6px;border-radius:9px;text-align:center;font-size:14px;line-height:1.15;position:relative}
+  #bar button:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+  #bar button.on{background:var(--ac);color:var(--on)}
+  #bar canvas{width:76px;height:62px;display:block;margin:0 auto 1px;object-fit:contain}
+  #bar b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bar span{font-size:14px;opacity:.85;font-variant-numeric:tabular-nums}
+  #bar .no canvas{opacity:.5}#bar .no span{color:var(--bad);opacity:1}#bar .on.no span{color:inherit}
+  #side{position:absolute;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);display:grid;padding:4px}
+  #side button{width:44px;height:44px;border-radius:9px;display:grid;place-items:center;font:600 16px 'Barlow Condensed',sans-serif}
+  #side button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+  #side svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #say{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px);padding:9px 16px;text-align:center;max-width:min(460px,calc(100% - 90px));font-size:15px;pointer-events:none;transition:opacity .4s;opacity:0}
+  #say.on{opacity:1}
+  #side .on{background:var(--ac);color:var(--on)}
+  #opts{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px);display:flex;gap:4px;align-items:center;padding:5px;max-width:min(860px,calc(100% - 24px));overflow-x:auto;scrollbar-width:none}
+  .c{flex:none;min-height:44px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;white-space:nowrap}.w{flex:none;border-radius:9px;padding:2px}.w canvas{width:60px;height:49px;display:block}
+  .c:hover,.w:hover{background:color-mix(in srgb,currentColor 14%,transparent)}.c.on,.w.on{background:var(--ac);color:var(--on)}
+  .ds{display:flex;gap:3px;overflow-x:auto;scrollbar-width:thin}#info .dl{margin:10px 0 3px;font-size:14px;font-weight:600}
+  body:has(#opts:not([hidden])) #say{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 192px)}
+  #info{max-height:calc(100% - 150px);overflow-y:auto;position:absolute;z-index:2;right:calc(max(12px,env(safe-area-inset-right)) + 62px);bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px);width:min(372px,calc(100% - 24px));padding:12px 14px 14px}
+  #info h3{font:400 23px/1.1 var(--ef),serif;margin:0 40px 2px 0}#info p{margin:0 0 9px;font-size:15px}
+  #info .x{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:24px;line-height:1}
+  #line{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px}
+  #line div{text-align:center;font-size:13px;line-height:1.1;border-radius:7px;padding:2px 0 4px;overflow:hidden}#line canvas{width:100%;display:block}
+  #line .sh canvas{filter:brightness(0) opacity(.35)}#line .sh{opacity:.75}#line .me{background:color-mix(in srgb,var(--ac) 38%,transparent)}
+  #line u{text-decoration:none;font:500 13px/1.1 'Barlow Condensed',sans-serif}
+  .two{display:flex;gap:8px}.two .b{flex:1}
+  @media(max-width:760px){
+    #age{width:auto;max-width:calc(100% - 24px);right:auto;top:calc(max(12px,env(safe-area-inset-top)) + 58px);padding:9px 12px}
+    #age h2{font-size:20px;padding-right:34px}#fold{display:block;position:absolute;right:0;top:0;width:44px;height:44px}#fold::after{content:'';display:block;width:9px;height:9px;margin:auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+    #age.shut #goal{display:none}#age.shut #dots{margin-bottom:2px}#age:not(.shut){width:268px}
+    #res{left:max(12px,env(safe-area-inset-left));justify-content:space-between;gap:4px 8px;padding:7px 10px}#res svg{width:18px}#res div{grid-template-columns:18px auto;column-gap:5px}#res b{font-size:17px}
+    #bar{justify-content:flex-start}#bar button{flex-basis:78px}#bar canvas{width:64px;height:52px}#side{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 120px);transform:none}
+    #info{right:12px}body:has(#info:not([hidden])) :is(#side,#say),body:has(#opts:not([hidden])) #side{display:none}#side{grid-template-columns:repeat(2,44px)}#card{padding:20px 66px}
+  }
+  @media(max-height:640px){#side{grid-template-columns:repeat(2,44px)}#age #goal{max-height:150px;overflow:auto}}
+  </style>
+  <nav id="side" class="p" aria-label="Controls">
+    <button id="kundo" title="Nothing to undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="kroad" title="Draw streets"><svg viewBox="0 0 24 24"><path d="M8 3L5 21M16 3l3 18M12 4v3M12 10.5v3M12 17v3"/></svg></button>
+    <button id="kspeed" title="Game speed">1x</button>
+    <button id="ktime" title="Time of day"><svg viewBox="0 0 24 24" id="tico"></svg></button>
+    <button id="kwx" title="Weather"><svg viewBox="0 0 24 24"><path d="M7 15.5a4 4 0 0 1 .4-8 5.5 5.5 0 0 1 10.5 1.3A3.5 3.5 0 0 1 17.5 15.5zM8 18.5l-1 2.5M12 18.5l-1 2.5M16 18.5l-1 2.5"/></svg></button>
+    <button id="klapse" title="Replay your city through the ages"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.800M4 4v4.500h4.500M12 8v4.500l3 2"/></svg></button>
+    <button id="kphoto" title="Hide the panels"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg></button>
+    <button id="ksound" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.5 9.500z"/><path id="swave" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
+    <button id="kmenu" title="Back to the title"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+  </nav>
+  <div id="say" class="p" role="status"></div>
+  <div id="opts" class="p" role="toolbar" aria-label="Tool options" hidden></div>
+  <section id="info" class="p" hidden></section>
+  <nav id="bar" class="p" aria-label="Buildings"></nav>
+</div>
+
+<style>
+#card{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity 1s;padding:20px;background:radial-gradient(closest-side,#05060a99,#05060a00)}
+#card.on{opacity:1}
+#card b{font:400 clamp(40px,8.500vw,104px)/1.02 'Caesar Dressing',serif}
+#card i{font-style:normal;font-size:20px;font-weight:600}
+#card span{font-size:18px;margin-top:10px;max-width:40ch}
+#cine{position:fixed;left:0;right:0;bottom:0;padding:0 max(6vw,20px) max(5vh,24px);color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;background:linear-gradient(to top,#05060acc,#05060a00)}
+#cine h2{font:400 clamp(26px,4.500vw,52px)/1.05 serif;margin:0}#cine p{margin:4px 0 0;font-size:17px;color:#f1eadf}
+#cine .go{flex:none}
+#back{position:fixed;right:16px;bottom:16px;min-height:44px}
+</style>
+<style>
+#pick{position:fixed;left:0;right:0;bottom:0;padding:70px max(6vw,20px) max(5vh,24px);color:#fff;background:linear-gradient(to top,#07080cc4,#07080c5c 58%,#07080c00)}
+#pick h2{font:400 clamp(38px,6.5vw,76px)/1 'Caesar Dressing',serif;margin:0 0 6px}#pick p{margin:0 0 16px;font-size:17px;max-width:52ch;color:#f3ead9}
+#pland{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px}#pland button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:#ffffff1f;font-weight:500}#pland button:hover{background:#ffffff33}#pland [aria-pressed=true]{background:#f6e8d2;color:#24140a;font-weight:600}
+#pick .r{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<section id="pick" hidden><h2 id="pname"></h2><p id="psay"></p><div id="pland" role="group" aria-label="Landscape"></div><div class="r"><button class="go m" id="pgo">Settle here</button><button class="go" id="pagain">Another island</button><button class="go" id="pback">Back</button></div></section>
+<div id="card"><i></i><b></b><span></span></div>
+<div id="cine" hidden><div><h2></h2><p></p></div><button class="go" id="bskip">Close</button></div>
+<button id="back" class="go" hidden>Show panels</button>
+<div id="load"><b>Skybound</b><i></i><span id="lmsg">Raising the island</span></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
