@@ -66,7 +66,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .b{min-height:40px;width:100%;margin-top:9px;padding:6px 12px;border-radius:calc(var(--rd)*.6);border-radius:8px;background:color-mix(in srgb,currentColor 13%,transparent);font-weight:600;font-size:15px;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .b:hover:not(:disabled){background:color-mix(in srgb,currentColor 22%,transparent)}
 .b.a{background:var(--ac);color:var(--on)}.b.a:hover:not(:disabled){filter:brightness(1.1);background:var(--ac)}
-.b span{font-weight:500;font-size:14px;opacity:.85;white-space:nowrap}
+.b span{font-weight:500;font-size:14px;opacity:.85;text-align:right}
 #fold{display:none}
 #res{position:absolute;right:max(12px,env(safe-area-inset-right));display:flex;gap:4px 18px;padding:8px 16px;flex-wrap:wrap;justify-content:flex-end;font-variant-numeric:tabular-nums}
 #res div{display:grid;grid-template-columns:22px auto;column-gap:8px;align-items:center}
@@ -166,5 +166,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 <button id="back" class="go" hidden>Show panels</button>
 <div id="load"><b>Skybound</b><i></i><span id="lmsg">Raising the island</span></div>
 
+<script>
+/* say what is wrong instead of sitting on the loading screen */
+(() => { const tell = t => { const l = document.getElementById('load'); if (!l || l.dataset.off) return; l.dataset.off = 1; l.querySelector('i').style.display = 'none'; const m = document.getElementById('lmsg'); m.setAttribute('role', 'alert'); m.style.cssText = 'max-width:34ch;text-align:center;line-height:1.45;padding:0 20px'; m.textContent = t; };
+  let gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch {} if (!gl) return tell('Skybound needs 3D graphics, and this browser could not start them. Turn on graphics acceleration in the browser settings and restart it, or try Chrome, Edge, Firefox or Safari.'); gl.getExtension('WEBGL_lose_context')?.loseContext();
+  addEventListener('error', e => { const k = e.target && e.target.tagName; if (k === 'SCRIPT') tell('Part of the game could not be downloaded. Check your connection, then reload the page.'); else if (!k) tell('Something went wrong while loading. Reload the page to try again.'); }, true); addEventListener('unhandledrejection', () => tell('Something went wrong while loading. Reload the page to try again.')); })();
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">

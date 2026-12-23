@@ -59,7 +59,7 @@ let terrain;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;varying vec3 vNw;attribute float aPatch;varying float vPat;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vNw=normal;vPat=aPatch;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vW;varying vec3 vNw;uniform sampler2D uCells;uniform vec3 uGA,uGB,uGD,uRA,uRB,uSA,uSB;uniform vec2 uSnow;uniform vec4 uLava;uniform sampler2D uFieldT,uScar;uniform vec4 uPick;varying float vPat;uniform float uFarm,uMine,uAut,uSpr;
+varying vec3 vW;varying vec3 vNw;uniform sampler2D uCells;uniform vec3 uGA,uGB,uGD,uRA,uRB,uSA,uSB;uniform vec2 uSnow;uniform vec4 uLava;uniform sampler2D uFieldT,uScar;uniform highp sampler2D uWay;uniform vec4 uPick;varying float vPat;uniform float uFarm,uMine,uAut,uSpr;
 ${GLSL_COMMON}
 vec3 gEmit;float gRough;float gH;
 float aLine(float d,float w){float f=fwidth(d)+1e-4;return 1.-smoothstep(w-f,w+f,abs(d));}
@@ -118,7 +118,9 @@ vec3 pave(float e,vec2 w,out float ro){ro=.95;float n=fbm3(w*.9);
   if(uPick.z>0.){float pd=length(w-uPick.xy);vec3 pc=uPick.w>.5?vec3(1.,.72,.3):vec3(1.,.2,.12);float ln=smoothstep(.3,.08,abs(pd-uPick.z))+.0;c=mix(c,pc,step(pd,uPick.z)*.32);gEmit+=pc*ln*.9;}
   // city ground
   float ed=mix(uEraPrev,uEra,step(length(w),uWave));float wild=ed<.5?1.:ed<1.5?.7:ed<2.5?.25:ed<3.5?.3:.0;
-  vec2 g=w-vec2(${GRID0});
+  vec2 g=w-vec2(${GRID0});float gk=0.,ga=99.;
+  // free streets: nearest line, across and along
+  float wa=99.,wl=0.;if(max(abs(w.x),abs(w.y))<155.){ivec2 wi=ivec2(floor((w+156.)/312.*512.));vec4 wy=texelFetch(uWay,wi,0);if(wy.x<50.){vec2 dw=w-((vec2(wi)+.5)*(312./512.)-156.);wa=wy.x+dot(dw,wy.zw);wl=wy.y+dot(dw,vec2(wy.w,-wy.z));}}
   vec2 gw=g+(vec2(vn(w*.22),vn(w*.22+31.))-.5)*2.6*wild+(vec2(vn(w*1.1),vn(w*1.1+9.))-.5)*.8*wild;
   float flat_=smoothstep(.45,.95,y)*smoothstep(2.6,1.9,y);
   if(flat_>0.&&gw.x>0.&&gw.y>0.&&gw.x<${NB * PITCH + ROAD}.&&gw.y<${NB * PITCH + ROAD}.){
@@ -127,7 +129,7 @@ vec3 pave(float e,vec2 w,out float ro){ro=.95;float n=fbm3(w*.9);
     if(rx||ry){
       float ax=r.x-1.5,ay=r.y-1.5;float cross=(rx&&ry)?1.:0.;float a=rx?ax:ay,l=rx?gw.y:gw.x;
       float wd=ed<.5?.62:ed<1.5?.95:1.46;float edge=cross>.5?max(smoothstep(wd,wd-soft,abs(ax)),smoothstep(wd,wd-soft,abs(ay))):smoothstep(wd,wd-soft,abs(a));
-      vec3 em;float rr;vec3 sc=street(ed,a,l,w,cross,em,rr);float k=cc.r*edge*flat_;
+      vec3 em;float rr;vec3 sc=street(ed,a,l,w,cross,em,rr);float k=cc.r*edge*flat_;gk=k;ga=cross>.5?min(abs(ax),abs(ay)):abs(a);
       c=mix(c,sc,k);gEmit+=em*k*(.35+.65*uNight);gRough=mix(gRough,rr,k);
       // lamp pools at night
       if(ed>1.5&&ed<5.5){float sp=ed<3.5?9.5:4.75;float q=abs(fract(l/sp+.25)-.5)*sp;float d=length(vec2(q,abs(a)-1.35));vec3 lc=ed<4.5?vec3(1.,.5,.16):vec3(1.,.8,.52);gEmit+=lc*exp(-d*1.5)*cc.r*uNight*(ed<3.5?.55:.8)*(c*3.+.12);}
@@ -139,6 +141,9 @@ vec3 pave(float e,vec2 w,out float ro){ro=.95;float n=fbm3(w*.9);
       gEmit+=gl*cc.b*cc.r*uNight*(.16+.5*exp(-d*.5))*(c*2.+.05);
     }
   }
+  if(wa<90.){float ww=wa+((vn(w*.5)-.5)*1.5+(vn(w*1.7+5.)-.5)*.5)*wild;float wd=ed<.5?.62:ed<1.5?.95:1.46,so=.12+wild*.7;float k=smoothstep(wd,wd-so,abs(ww))*smoothstep(.3,.9,y)*mix(1.,step(abs(wa),ga),gk);
+    vec3 em;float rr;vec3 sc2=street(ed,ww,wl+20.,w,0.,em,rr);c=mix(c,sc2,k);gEmit+=em*k*(.35+.65*uNight);gRough=mix(gRough,rr,k);
+    if(ed>1.5&&ed<5.5){float sp=ed<3.5?9.5:4.75;float q=abs(fract(wl/sp+.25)-.5)*sp;float d=length(vec2(q,abs(wa)-1.35));vec3 lc=ed<4.5?vec3(1.,.5,.16):vec3(1.,.8,.52);gEmit+=lc*exp(-d*1.5)*uNight*(ed<3.5?.55:.8)*(c*3.+.12)*smoothstep(2.6,1.9,abs(wa));}}
   c*=1.-.3*uWet;gRough=mix(gRough,.42,uWet*.55);
   float ring=exp(-abs(R-uWave)*.35);if(uWave<400.)gEmit+=uWaveCol*ring*2.2;
   c*=mix(1.,cloudShade(w),uSunVis);
